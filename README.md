@@ -6,7 +6,7 @@ The **AI Resume Analyzer and Job Recommendation System** is an NLP-based applica
 
 The system extracts resume text, identifies technical skills, calculates job-role match scores, recommends suitable roles, identifies missing skills, and generates a personalized learning roadmap.
 
-The application provides an interactive Streamlit dashboard and allows users to download their analysis as a PDF report.
+It features a modern, interactive **Streamlit dashboard** styled with a custom light-indigo theme, tabbed navigation, KPI summary metrics, hoverable recommendation cards, skill pill badges, and downloadable PDF analysis reports.
 
 ---
 
@@ -15,7 +15,6 @@ The application provides an interactive Streamlit dashboard and allows users to 
 The main objective of this project is to help students understand how well their resume matches different technical job roles.
 
 The system focuses on:
-
 - Technical skills
 - Projects
 - Education
@@ -28,41 +27,36 @@ The generated match score is an educational estimate and should not be considere
 
 ## ❗ Problem Statement
 
-Students often do not know whether their resumes contain the skills expected for a particular job role.
-
-This project provides a simple system that analyzes resume content and compares it with predefined job-role requirements.
-
-It helps users:
+Students often do not know whether their resumes contain the skills expected for a particular job role. This project provides a simple, explainable system that analyzes resume content and compares it with predefined job-role requirements to help users:
 
 - Understand suitable job roles
 - Identify existing skills
-- Find missing skills
-- Understand skill gaps
-- Follow a personalized learning roadmap
+- Find missing skills and skill gaps
+- Follow a personalized weekly learning roadmap
 
 ---
 
 ## ✨ Key Features
 
-- 📄 Upload PDF and DOCX resumes
-- 🔍 Extract resume text
-- 🧹 Clean and normalize resume text
-- 🧠 Identify technical skills
-- 💼 Compare resumes with multiple job roles
-- 📊 Calculate job-role match scores
+- 📄 Upload **PDF** and **DOCX** resumes
+- 🔍 Extract, clean, and normalize resume text
+- 🧠 Identify technical skills using a controlled skill dictionary
+- 💼 Compare resumes against 8 predefined technical job roles
+- 📊 Calculate weighted job-role match scores (Skill Coverage + TF-IDF Similarity)
+- 🎨 Modern UI with a custom light-indigo theme, gradient hero banner, KPI metrics, hoverable recommendation cards, and styled skill pill badges
+- 🗂️ Clean **tabbed navigation** (`Role Matches`, `Skill Gap Analysis`, `Learning Roadmap`, `Report & Text`)
 - 🏆 Recommend the top three suitable roles
-- ⚠️ Identify missing skills
-- 📚 Generate personalized learning roadmaps
-- 📈 Display match-score visualizations
-- 📥 Download analysis as a PDF report
-- 🌐 Interactive Streamlit interface
+- ⚠️ Highlight matched and missing skills for any selected target role
+- 📚 Generate personalized weekly learning roadmaps
+- 📈 Interactive Plotly match-score bar chart
+- 📥 Download a formatted PDF analysis report
 
 ---
 
 ## 🔄 Project Workflow
 
 ```text
-Upload Resume
+Upload Resume (PDF / DOCX)
       ↓
 Extract Resume Text
       ↓
@@ -72,59 +66,42 @@ Extract Technical Skills
       ↓
 Load Job-Role Requirements
       ↓
-Calculate Skill Coverage
+Calculate Skill Coverage & TF-IDF Similarity
       ↓
-Calculate TF-IDF Similarity
+Calculate Final Match Score & Rank Job Roles
       ↓
-Calculate Final Match Score
-      ↓
-Rank Job Roles
-      ↓
-Recommend Top 3 Roles
-      ↓
-Analyze Skill Gaps
-      ↓
-Generate Learning Roadmap
-      ↓
-Display Results
-      ↓
-Download PDF Report
+Display Interactive Tabbed Dashboard
+  ├── Tab 1: Top 3 Role Matches, Skill Pills & Plotly Chart
+  ├── Tab 2: Target-Role Skill Gap Analysis
+  ├── Tab 3: Personalized Learning Roadmap
+  └── Tab 4: Downloadable PDF Report & Extracted Text
+```
+
+---
+
+## 🏗️ System Architecture
+
+The project workflow is represented in the architecture diagram below.
+
+![System Architecture](architecture_diagram.png)
 
 ---
 
 ## 🛠️ Technologies Used
 
-### 💻 Programming Language
-- Python
-
-### 📄 Resume Processing
-- pypdf
-- python-docx
-
-### 📊 Data Processing
-- Pandas
-- NumPy
-
-### 🧠 NLP and Matching
-- Scikit-learn
-- TF-IDF
-- Cosine Similarity
-- Keyword-based Skill Extraction
-
-### 📈 Visualization
-- Plotly
-
-### 🖥️ User Interface
-- Streamlit
-
-### 📑 Report Generation
-- ReportLab
+- **Programming Language:** Python
+- **Resume Processing:** pypdf, python-docx
+- **Data Processing:** Pandas, NumPy
+- **NLP & Matching:** Scikit-learn, TF-IDF, Cosine Similarity, Keyword-based Skill Extraction
+- **Visualization:** Plotly
+- **User Interface:** Streamlit (with custom CSS & `.streamlit/config.toml` theming)
+- **Report Generation:** ReportLab
 
 ---
 
 ## 💼 Supported Job Roles
 
-The system currently supports the following job roles:
+Job-role requirements are stored in `data/job_roles.csv`:
 
 1. Data Analyst
 2. Data Scientist
@@ -135,128 +112,62 @@ The system currently supports the following job roles:
 7. NLP Engineer
 8. Computer Vision Engineer
 
-Job-role requirements are stored in:
-
-`data/job_roles.csv`
-
 ---
 
 ## 🧠 Skill Extraction
 
-The system uses a controlled skill dictionary to identify technical skills present in the resume.
-
-Skills are grouped into categories such as:
+The system uses a controlled skill dictionary (`data/skill_dictionary.csv`) to identify technical skills across categories such as:
 
 - Programming
 - Databases
+- Data Science
 - Machine Learning
 - Deep Learning
 - Computer Vision
+- NLP
 - Web Development
+- Cloud & DevOps
 - Tools
-
-The skill dictionary is stored in:
-
-`data/skill_dictionary.csv`
 
 ---
 
 ## 📊 Job Matching Method
 
-The system uses two main components to calculate the final match score.
+The final match score combines two components:
 
-### 1. Skill Coverage
+1. **Skill Coverage (70%)** — percentage of required skills for a job role found in the resume:
+   `Skill Coverage = (Matched Required Skills / Total Required Skills) × 100`
+2. **TF-IDF Similarity (30%)** — cosine similarity between TF-IDF vectors of the resume text and job description.
 
-Skill coverage measures how many of the required skills for a job role are found in the resume.
-
-**Formula:**
-
-`Skill Coverage = Matched Required Skills / Total Required Skills × 100`
-
-### 2. TF-IDF Similarity
-
-TF-IDF converts the resume and job description into numerical vectors.
-
-Cosine similarity is then used to measure the similarity between the two text representations.
-
-### 3. Final Match Score
-
-The final score uses a weighted combination:
-
-**Final Match Score = 70% Skill Coverage + 30% TF-IDF Similarity**
-
-The job roles are then ranked from highest to lowest match score.
+**Final Match Score:**
+`Final Match Score = 0.70 × Skill Coverage + 0.30 × TF-IDF Similarity`
 
 ---
 
-## ⚠️ Skill-Gap Analysis
+## ⚠️ Skill-Gap Analysis & Learning Roadmap
 
-After selecting a target job role, the system compares the skills found in the resume with the required skills for the selected role.
+After selecting a target job role in the **Skill Gap Analysis** tab, the app displays:
+- **Skills Found** (green pill badges)
+- **Missing / Not Detected Skills** (red pill badges)
 
-The system displays:
-
-- ✅ Skills already found in the resume
-- ⚠️ Missing or not detected skills
-
-This helps the user understand which skills may require further learning.
-
----
-
-## 📚 Personalized Learning Roadmap
-
-For detected skill gaps, the system generates a basic learning roadmap.
-
-### Example
-
-- **Week 1:** Machine Learning Fundamentals
-- **Week 2:** Scikit-learn
-- **Week 3:** PyTorch
-- **Week 4:** FastAPI
-- **Week 5:** Docker Fundamentals
-
-The roadmap is rule-based and depends on the missing skills identified for the selected role.
+In the **Learning Roadmap** tab, missing skills are mapped to a rule-based weekly study plan with actionable topics and resources.
 
 ---
 
 ## 🖥️ Streamlit Dashboard
 
-The application provides an interactive dashboard containing:
+The upgraded dashboard is organized into four interactive tabs:
 
-- 📄 Resume upload
-- 📝 Extracted resume text
-- 🧠 Detected technical skills
-- 💼 Recommended job roles
-- 📊 Match scores
-- 🎯 Target-role selection
-- ✅ Skills found
-- ⚠️ Missing skills
-- 📚 Learning roadmap
-- 📈 Match-score chart
-- 📥 PDF report download
-
----
-
-## 📥 PDF Analysis Report
-
-Users can download a PDF report containing:
-
-- Resume file name
-- Detected skills
-- Recommended job roles
-- Match scores
-- Selected target role
-- Skills found
-- Missing skills
-- Learning roadmap
-- Responsible-AI disclaimer
+1. **🏆 Role Matches:** Top 3 hoverable role recommendation cards, detected skill pills, and a horizontal Plotly bar chart of match scores.
+2. **🎯 Skill Gap Analysis:** Target-role selector showing matched and missing skills.
+3. **📚 Learning Roadmap:** Expandable weekly roadmap cards tailored to the selected role's skill gaps.
+4. **📥 Report & Text:** One-click downloadable PDF analysis report (including resume file name, detected skills, role rankings, skill-gap analysis, roadmap, and Responsible AI disclaimer) plus an expandable view of the cleaned resume text.
 
 ---
 
 ## 🧪 Testing and Evaluation
 
-The application was tested using five fictional sample resumes representing different technical job roles.
-
-### Test Results
+The application was tested using five fictional sample resumes representing different technical job roles. Detailed functional test cases are documented in `tests/testing_sheet.csv`.
 
 | Test | Resume Type | Expected Role | Actual Role | Match Score | Result |
 |---|---|---|---|---:|---|
@@ -268,23 +179,9 @@ The application was tested using five fictional sample resumes representing diff
 
 **Result: 5 out of 5 functional role-matching tests passed.**
 
+Testing also covered PDF/DOCX uploads, text extraction, skill extraction, match-score calculation, skill-gap analysis, roadmap generation, Plotly visualization, PDF report generation, invalid file rejection, and Responsible AI checks.
+
 > These tests are functional validation using controlled sample resumes. They do not represent real-world hiring accuracy.
-
----
-
-## 🛡️ Responsible AI
-
-This project is designed as an educational resume-analysis tool.
-
-The system:
-
-- Does not make hiring or rejection decisions.
-- Does not evaluate protected personal information.
-- Focuses on job-related skills and experience.
-- Treats match scores as estimates.
-- Does not assume that a missing keyword means a candidate lacks  the actual ability.
-- Uses fictional sample resumes for testing.
-
 
 ---
 
@@ -293,15 +190,8 @@ The system:
 ```text
 ai_resume_analyzer/
 │
-├── app.py
-├── resume_parser.py
-├── text_cleaner.py
-├── skill_extractor.py
-├── job_matcher.py
-├── roadmap_generator.py
-├── requirements.txt
-├── README.md
-├── .gitignore
+├── .streamlit/
+│   └── config.toml
 │
 ├── data/
 │   ├── job_roles.csv
@@ -315,140 +205,81 @@ ai_resume_analyzer/
 │   └── resume_ai_engineer.pdf
 │
 ├── reports/
+├── tests/
+│   └── testing_sheet.csv
 │
-└── tests/
+├── app.py
+├── resume_parser.py
+├── text_cleaner.py
+├── skill_extractor.py
+├── job_matcher.py
+├── roadmap_generator.py
+├── architecture_diagram.png
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
 
 ---
 
-## ⚙️ Installation
+## ⚙️ Installation & Running Locally
 
 ### 1. Clone the Repository
-
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd ai_resume_analyzer
+git clone [https://github.com/Roopa-Reddy-07/ai-resume-analyzer.git](https://github.com/Roopa-Reddy-07/ai-resume-analyzer.git)
+cd ai-resume-analyzer
+```
 
-### 2. Create a virtual environment
+### 2. Create and Activate a Virtual Environment
+```bash
 python -m venv venv
+```
+- **Windows (PowerShell):** `.\venv\Scripts\Activate.ps1`
+- **Mac / Linux:** `source venv/bin/activate`
 
-### 3. Activate the virtual environment
-Windows PowerShell
-.\venv\Scripts\Activate.ps1
-
-### 4. Install dependencies
+### 3. Install Dependencies
+```bash
 pip install -r requirements.txt
+```
 
----
-
-## ▶️ Running the Application
-
-Start the Streamlit application using:
-
+### 4. Run the Application
 ```bash
 streamlit run app.py
-
-The application will open in the browser.
-
----
-
-## 📌 Usage
-
-1. Open the Streamlit application.
-2. Upload a PDF or DOCX resume.
-3. View the extracted resume information.
-4. Review detected technical skills.
-5. View recommended job roles.
-6. Select a target job role.
-7. Review skills found and missing skills.
-8. View the personalized learning roadmap.
-9. Download the PDF analysis report.
-
-
----
-
-## 🚀 Future Enhancements
-
-Possible improvements include:
-
-- Semantic matching using Sentence Transformers
-- Improved NLP-based skill extraction
-- Job-description upload
-- Resume section detection
-- Resume improvement suggestions
-- LLM-powered feedback
-- FastAPI backend
-- Docker deployment
-- Database support
-- User authentication
-- Cloud deployment
-- Larger and more diverse evaluation datasets
-
----
-
-## 👩‍💻 Project Type
-
-**Student Project / NLP / Machine Learning / Career Guidance Application**
-
----
-
-## 🧪 Testing
-
-The application was tested using multiple anonymized sample resumes covering different job roles.
-
-Testing included:
-
-- PDF resume upload
-- DOCX resume upload
-- Resume text extraction
-- Skill extraction
-- Job-role recommendation
-- Match-score calculation
-- Skill-gap analysis
-- Learning roadmap generation
-- Match-score visualization
-- PDF report generation
-- Invalid file handling
-
-The detailed testing sheet is available in:
-
-`tests/testing_sheet.csv`
-
----
-
-## 🏗️ System Architecture
-
-The project workflow is represented in the architecture diagram below.
-
-![System Architecture](architecture_diagram.png)
+```
 
 ---
 
 ## 🚀 Live Demo
-
-The application is deployed using Streamlit.
 
 **Live Application:**  
 https://ai-resume-analyzer-bkukrmjraegv6ppmehrrjc.streamlit.app/
 
 ---
 
-## 🎥 Project Demonstration
+## 🚀 Future Enhancements
 
-A short demonstration video showing the working application, resume analysis, job-role recommendations, skill-gap analysis, learning roadmap, and report download is available below.
-
-**Demo Video:**  
-[Watch the Project Demonstration]
-https://drive.google.com/file/d/1Rdg4kAE24vT7x2R5Dn4mcryKPWTJbedC/view?usp=sharing
-
+- Semantic matching using Sentence Transformers
+- Improved NLP-based skill extraction (e.g., spaCy)
+- Custom job-description upload
+- Resume section detection and LLM-powered feedback
+- FastAPI backend and Docker deployment
+- Database support and user authentication
+- Larger and more diverse evaluation datasets
 
 ---
 
-## 📌 Disclaimer
+## 🛡️ Responsible AI & Disclaimer
 
-This application is designed for educational and career-guidance purposes.
+This application is designed strictly for educational and career-guidance purposes.
 
-Match scores are estimates based on job-related skills and text similarity. They should not be used as automatic hiring or rejection decisions.
+- It does **not** make automatic hiring or rejection decisions.
+- It does **not** evaluate protected personal information.
+- It focuses solely on job-related information such as skills, projects, education, and relevant experience.
+- Match scores are estimates based on keyword/skill matching and text similarity; a missing keyword does not necessarily mean a candidate lacks the underlying ability.
+- All sample resumes used for testing are fictional.
 
-Missing keywords do not necessarily mean that a candidate lacks the underlying ability.
+---
 
-The system focuses on job-related information such as skills, projects, education, and relevant experience.
+## 👩‍💻 Project Type
+
+**Student Project / NLP / Machine Learning / Career Guidance Application**
